@@ -1,0 +1,76 @@
+openapi: 3.1.0
+info:
+  title: HabitTracker API
+  description: REST API for the HabitTracker application.
+  version: 0.1.0
+  contact:
+    name: Lead Architect
+
+servers:
+  - url: /api/v1
+    description: Local development
+
+paths: {}
+# Endpoints will be added here as features are planned and approved.
+# This file is the single source of truth for frontend/backend integration.
+# All contract changes require Lead Architect sign-off.
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    Habit:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        description:
+          type: string
+          nullable: true
+        cadence:
+          type: string
+          enum: [daily, weekly, custom]
+        createdAt:
+          type: string
+          format: date-time
+        archivedAt:
+          type: string
+          format: date-time
+          nullable: true
+      required: [id, name, cadence, createdAt]
+
+    HabitEntry:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        habitId:
+          type: string
+          format: uuid
+        completedAt:
+          type: string
+          format: date-time
+        notes:
+          type: string
+          nullable: true
+      required: [id, habitId, completedAt]
+
+    Error:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+      required: [code, message]
+
+security:
+  - bearerAuth: []
