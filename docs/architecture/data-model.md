@@ -1,6 +1,6 @@
 # HabitTracker Data Model
 
-> **Status**: Active — last updated for ABCAA-23 (Completion Statistics).
+> **Status**: Active — last updated for ABCAA-22 (Streak Tracking).
 
 ## Core Entities
 

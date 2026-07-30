@@ -1,6 +1,6 @@
 # HabitTracker System Design
 
-> **Last updated for**: ABCAA-23 (Completion Statistics)
+> **Last updated for**: ABCAA-22 (Streak Tracking)
 
 ## Stack
 
@@ -73,6 +73,10 @@ src/HabitTracker.Api/
 │   │   ├── GetHabitStatistics.cs
 │   │   ├── GetStatisticsSummary.cs
 │   │   └── ScheduledDaysCalculator.cs
+│   ├── Dashboard/
+│   │   ├── DashboardEndpoints.cs
+│   │   ├── GetTodayDashboard.cs
+│   │   └── StreakCalculator.cs
 │   └── Categories/
 │       ├── CategoriesEndpoints.cs
 │       ├── CreateCategory.cs
@@ -100,6 +104,7 @@ src/
 ├── features/
 │   ├── habits/         # Habit list, create/edit form, delete confirmation
 │   ├── habit-entries/  # Completion flow (one-tap + optional notes), history view
+│   ├── dashboard/      # Today's habits view with streaks, one-tap toggle
 │   ├── statistics/     # Completion rates: dashboard summary + per-habit detail
 │   └── categories/
 ├── hooks/         # TanStack Query hooks (useHabits, useCategories, mutations)
