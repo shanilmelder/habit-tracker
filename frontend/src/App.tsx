@@ -1,21 +1,25 @@
-import { createBrowserRouter, RouterProvider, Outlet } from 'react-router-dom';
+import { createBrowserRouter, RouterProvider, Outlet, useParams } from 'react-router-dom';
 import { StatisticsSummaryCard, HabitStatisticsCard } from './features/statistics';
+import { TodayDashboard } from './features/habits';
 
 function DashboardPage() {
   return (
     <main style={{ padding: '1.5rem', maxWidth: 960, margin: '0 auto' }}>
       <h1>Dashboard</h1>
-      <StatisticsSummaryCard />
+      <TodayDashboard />
+      <div style={{ marginTop: '1.5rem' }}>
+        <StatisticsSummaryCard />
+      </div>
     </main>
   );
 }
 
 function HabitDetailPage() {
-  const habitId = 'demo-habit-id';
+  const { habitId } = useParams<{ habitId: string }>();
   return (
     <main style={{ padding: '1.5rem', maxWidth: 960, margin: '0 auto' }}>
       <h1>Habit Detail</h1>
-      <HabitStatisticsCard habitId={habitId} />
+      <HabitStatisticsCard habitId={habitId!} />
     </main>
   );
 }
