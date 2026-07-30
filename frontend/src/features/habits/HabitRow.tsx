@@ -42,9 +42,7 @@ export function HabitRow({ habit }: HabitRowProps) {
         onClick={handleToggle}
         disabled={isPending}
         aria-label={
-          habit.completedToday
-            ? `Mark "${habit.name}" incomplete`
-            : `Mark "${habit.name}" complete`
+          habit.completedToday ? `Mark "${habit.name}" incomplete` : `Mark "${habit.name}" complete`
         }
         aria-pressed={habit.completedToday}
       >
@@ -56,9 +54,7 @@ export function HabitRow({ habit }: HabitRowProps) {
         <span className={`${styles.name} ${habit.completedToday ? styles.nameCompleted : ''}`}>
           {habit.name}
         </span>
-        {habit.category && (
-          <span className={styles.category}>{habit.category.name}</span>
-        )}
+        {habit.category && <span className={styles.category}>{habit.category.name}</span>}
         {isError && (
           <span role="alert" className={styles.errorMsg}>
             Failed to save — please try again
@@ -67,10 +63,7 @@ export function HabitRow({ habit }: HabitRowProps) {
       </div>
 
       {habit.currentStreak > 0 && (
-        <div
-          className={styles.streak}
-          aria-label={`${habit.currentStreak} day streak`}
-        >
+        <div className={styles.streak} aria-label={`${habit.currentStreak} day streak`}>
           <span className={styles.streakCount}>{habit.currentStreak}</span>
           <span className={styles.streakLabel} aria-hidden="true">
             {habit.currentStreak === 1 ? 'day' : 'days'}

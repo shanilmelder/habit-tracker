@@ -94,9 +94,7 @@ describe('StatisticsSummaryCard', () => {
 
     await userEvent.click(screen.getByRole('radio', { name: /last 30 days/i }));
 
-    await waitFor(() =>
-      expect(api.fetchStatisticsSummary).toHaveBeenCalledWith('30d'),
-    );
+    await waitFor(() => expect(api.fetchStatisticsSummary).toHaveBeenCalledWith('30d'));
   });
 
   it('shows empty state when no habits', async () => {
@@ -106,16 +104,12 @@ describe('StatisticsSummaryCard', () => {
       habits: [],
     });
     render(<StatisticsSummaryCard />, { wrapper });
-    await waitFor(() =>
-      expect(screen.getByText(/no active habits/i)).toBeInTheDocument(),
-    );
+    await waitFor(() => expect(screen.getByText(/no active habits/i)).toBeInTheDocument());
   });
 
   it('shows error state on API failure', async () => {
     vi.mocked(api.fetchStatisticsSummary).mockRejectedValue(new Error('Network error'));
     render(<StatisticsSummaryCard />, { wrapper });
-    await waitFor(() =>
-      expect(screen.getByRole('alert')).toBeInTheDocument(),
-    );
+    await waitFor(() => expect(screen.getByRole('alert')).toBeInTheDocument());
   });
 });

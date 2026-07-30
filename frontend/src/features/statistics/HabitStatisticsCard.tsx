@@ -29,8 +29,7 @@ export function HabitStatisticsCard({ habitId }: HabitStatisticsCardProps) {
 
   const pct = data ? Math.round(data.completionRate * 100) : 0;
   const level = data ? rateLevel(data.completionRate) : 'low';
-  const strokeDashoffset =
-    CIRCLE_CIRCUMFERENCE - (CIRCLE_CIRCUMFERENCE * pct) / 100;
+  const strokeDashoffset = CIRCLE_CIRCUMFERENCE - (CIRCLE_CIRCUMFERENCE * pct) / 100;
 
   return (
     <section className={styles.card} aria-label="Habit completion statistics">
@@ -47,41 +46,23 @@ export function HabitStatisticsCard({ habitId }: HabitStatisticsCardProps) {
           <div className={`${styles.skeleton} ${styles.skeletonCircle}`} />
           <div>
             <div className={`${styles.skeleton} ${styles.skeletonText}`} />
-            <div
-              className={`${styles.skeleton} ${styles.skeletonText}`}
-              style={{ marginTop: 8 }}
-            />
+            <div className={`${styles.skeleton} ${styles.skeletonText}`} style={{ marginTop: 8 }} />
           </div>
         </div>
       )}
 
       {isError && (
         <p className={styles.errorText} role="alert">
-          Failed to load statistics.{' '}
-          {error instanceof Error ? error.message : 'Please try again.'}
+          Failed to load statistics. {error instanceof Error ? error.message : 'Please try again.'}
         </p>
       )}
 
       {data && (
         <div style={{ opacity: isPending ? 0.6 : 1, transition: 'opacity 0.15s ease' }}>
           <div className={styles.rateSection}>
-            <div
-              className={styles.rateDisplay}
-              role="img"
-              aria-label={`Completion rate: ${pct}%`}
-            >
-              <svg
-                className={styles.rateCircle}
-                width="96"
-                height="96"
-                viewBox="0 0 96 96"
-              >
-                <circle
-                  className={styles.rateTrack}
-                  cx="48"
-                  cy="48"
-                  r={CIRCLE_RADIUS}
-                />
+            <div className={styles.rateDisplay} role="img" aria-label={`Completion rate: ${pct}%`}>
+              <svg className={styles.rateCircle} width="96" height="96" viewBox="0 0 96 96">
+                <circle className={styles.rateTrack} cx="48" cy="48" r={CIRCLE_RADIUS} />
                 <circle
                   className={`${styles.rateFill} ${styles[level]}`}
                   cx="48"

@@ -89,7 +89,10 @@ describe('HabitRow', () => {
     render(<HabitRow habit={incompleteHabit} />, { wrapper });
     await userEvent.click(screen.getByRole('button'));
     await waitFor(() =>
-      expect(api.completeHabit).toHaveBeenCalledWith('habit-1', expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/)),
+      expect(api.completeHabit).toHaveBeenCalledWith(
+        'habit-1',
+        expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
+      ),
     );
   });
 
@@ -97,14 +100,15 @@ describe('HabitRow', () => {
     render(<HabitRow habit={completedHabit} />, { wrapper });
     await userEvent.click(screen.getByRole('button'));
     await waitFor(() =>
-      expect(api.uncompleteHabit).toHaveBeenCalledWith('habit-1', expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/)),
+      expect(api.uncompleteHabit).toHaveBeenCalledWith(
+        'habit-1',
+        expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
+      ),
     );
   });
 
   it('disables toggle button while mutation is pending', async () => {
-    vi.mocked(api.completeHabit).mockImplementation(
-      () => new Promise<HabitEntry>(() => undefined),
-    );
+    vi.mocked(api.completeHabit).mockImplementation(() => new Promise<HabitEntry>(() => undefined));
     render(<HabitRow habit={incompleteHabit} />, { wrapper });
     await userEvent.click(screen.getByRole('button'));
     expect(screen.getByRole('button')).toBeDisabled();
@@ -114,9 +118,7 @@ describe('HabitRow', () => {
     vi.mocked(api.completeHabit).mockRejectedValue(new Error('Network error'));
     render(<HabitRow habit={incompleteHabit} />, { wrapper });
     await userEvent.click(screen.getByRole('button'));
-    await waitFor(() =>
-      expect(screen.getByRole('alert')).toBeInTheDocument(),
-    );
+    await waitFor(() => expect(screen.getByRole('alert')).toBeInTheDocument());
   });
 
   it('hides category label when habit has no category', () => {

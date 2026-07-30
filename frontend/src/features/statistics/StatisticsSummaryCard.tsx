@@ -24,10 +24,7 @@ function HabitRateRow({ habit }: { habit: HabitStatistics }) {
       </span>
       <div className={styles.habitRateBar}>
         <div className={styles.barTrack} aria-hidden="true">
-          <div
-            className={`${styles.barFill} ${styles[level]}`}
-            style={{ width: `${pct}%` }}
-          />
+          <div className={`${styles.barFill} ${styles[level]}`} style={{ width: `${pct}%` }} />
         </div>
         <span className={styles.habitRateText}>{formatPct(habit.completionRate)}</span>
       </div>
@@ -51,9 +48,7 @@ export function StatisticsSummaryCard() {
         <div>
           <h2 className={styles.title}>Completion Statistics</h2>
           <p className={styles.subtitle}>
-            {data
-              ? `${data.habitCount} active habit${data.habitCount !== 1 ? 's' : ''}`
-              : ' '}
+            {data ? `${data.habitCount} active habit${data.habitCount !== 1 ? 's' : ''}` : ' '}
           </p>
         </div>
         <PeriodSelector value={period} onChange={handlePeriodChange} />
@@ -68,8 +63,7 @@ export function StatisticsSummaryCard() {
 
       {isError && (
         <p className={styles.errorText} role="alert">
-          Failed to load statistics.{' '}
-          {error instanceof Error ? error.message : 'Please try again.'}
+          Failed to load statistics. {error instanceof Error ? error.message : 'Please try again.'}
         </p>
       )}
 
@@ -113,9 +107,7 @@ export function StatisticsSummaryCard() {
             </>
           )}
 
-          {data.habits.length === 0 && (
-            <p className={styles.empty}>No active habits to display.</p>
-          )}
+          {data.habits.length === 0 && <p className={styles.empty}>No active habits to display.</p>}
         </div>
       )}
     </section>

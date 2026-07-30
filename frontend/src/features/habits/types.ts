@@ -13,12 +13,7 @@ export interface Category {
   isSystem: boolean;
 }
 
-export type FrequencyType =
-  | 'daily'
-  | 'weekdays'
-  | 'weekends'
-  | 'specific_days'
-  | 'custom_interval';
+export type FrequencyType = 'daily' | 'weekdays' | 'weekends' | 'specific_days' | 'custom_interval';
 
 export interface TodayHabit {
   id: string;

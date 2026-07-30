@@ -8,11 +8,7 @@ interface PeriodSelectorProps {
 
 export function PeriodSelector({ value, onChange }: PeriodSelectorProps) {
   return (
-    <div
-      role="radiogroup"
-      aria-label="Statistics period"
-      className={styles.group}
-    >
+    <div role="radiogroup" aria-label="Statistics period" className={styles.group}>
       {ALL_PERIODS.map((period) => (
         <button
           key={period}

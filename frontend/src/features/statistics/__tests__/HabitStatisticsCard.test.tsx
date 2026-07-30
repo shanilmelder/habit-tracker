@@ -51,9 +51,7 @@ describe('HabitStatisticsCard', () => {
 
   it('renders the period date range', async () => {
     render(<HabitStatisticsCard habitId="h1" />, { wrapper });
-    await waitFor(() =>
-      expect(screen.getByText('2026-07-22 – 2026-07-28')).toBeInTheDocument(),
-    );
+    await waitFor(() => expect(screen.getByText('2026-07-22 – 2026-07-28')).toBeInTheDocument());
   });
 
   it('fetches for the selected period when changed', async () => {
@@ -62,16 +60,12 @@ describe('HabitStatisticsCard', () => {
 
     await userEvent.click(screen.getByRole('radio', { name: /all time/i }));
 
-    await waitFor(() =>
-      expect(api.fetchHabitStatistics).toHaveBeenCalledWith('h1', 'all'),
-    );
+    await waitFor(() => expect(api.fetchHabitStatistics).toHaveBeenCalledWith('h1', 'all'));
   });
 
   it('shows error state on API failure', async () => {
     vi.mocked(api.fetchHabitStatistics).mockRejectedValue(new Error('Not found'));
     render(<HabitStatisticsCard habitId="bad-id" />, { wrapper });
-    await waitFor(() =>
-      expect(screen.getByRole('alert')).toBeInTheDocument(),
-    );
+    await waitFor(() => expect(screen.getByRole('alert')).toBeInTheDocument());
   });
 });

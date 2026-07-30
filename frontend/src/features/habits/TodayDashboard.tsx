@@ -22,9 +22,7 @@ export function TodayDashboard() {
       <div className={styles.header}>
         <div>
           <h2 className={styles.title}>Today's Habits</h2>
-          {data && (
-            <p className={styles.dateLabel}>{formatDateLabel(data.date)}</p>
-          )}
+          {data && <p className={styles.dateLabel}>{formatDateLabel(data.date)}</p>}
         </div>
         {data && totalCount > 0 && (
           <div
@@ -55,8 +53,7 @@ export function TodayDashboard() {
 
       {isError && (
         <p className={styles.errorText} role="alert">
-          Failed to load habits.{' '}
-          {error instanceof Error ? error.message : 'Please try again.'}
+          Failed to load habits. {error instanceof Error ? error.message : 'Please try again.'}
         </p>
       )}
 

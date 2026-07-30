@@ -66,25 +66,19 @@ describe('TodayDashboard', () => {
 
   it('shows progress badge with correct counts', async () => {
     render(<TodayDashboard />, { wrapper });
-    await waitFor(() =>
-      expect(screen.getByLabelText('1 of 2 completed')).toBeInTheDocument(),
-    );
+    await waitFor(() => expect(screen.getByLabelText('1 of 2 completed')).toBeInTheDocument());
   });
 
   it('shows error alert on API failure', async () => {
     vi.mocked(api.fetchTodayDashboard).mockRejectedValue(new Error('Server error'));
     render(<TodayDashboard />, { wrapper });
-    await waitFor(() =>
-      expect(screen.getByRole('alert')).toBeInTheDocument(),
-    );
+    await waitFor(() => expect(screen.getByRole('alert')).toBeInTheDocument());
   });
 
   it('shows empty state when no habits are scheduled', async () => {
     vi.mocked(api.fetchTodayDashboard).mockResolvedValue({ date: '2026-07-30', habits: [] });
     render(<TodayDashboard />, { wrapper });
-    await waitFor(() =>
-      expect(screen.getByText(/no habits scheduled/i)).toBeInTheDocument(),
-    );
+    await waitFor(() => expect(screen.getByText(/no habits scheduled/i)).toBeInTheDocument());
   });
 
   it('renders skeleton rows while loading', () => {
