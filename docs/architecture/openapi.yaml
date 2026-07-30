@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   title: HabitTracker API
   description: REST API for the HabitTracker application.
-  version: 0.1.0
+  version: 0.9.0
   contact:
     name: Lead Architect
 
@@ -10,10 +10,533 @@ servers:
   - url: /api/v1
     description: Local development
 
-paths: {}
-# Endpoints will be added here as features are planned and approved.
-# This file is the single source of truth for frontend/backend integration.
-# All contract changes require Lead Architect sign-off.
+paths:
+  /habits:
+    get:
+      summary: List habits
+      description: Returns all active (non-archived) habits for the authenticated user.
+      operationId: listHabits
+      tags: [Habits]
+      responses:
+        '200':
+          description: List of habits
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Habit'
+        '401':
+          description: Missing or invalid authentication
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    post:
+      summary: Create a habit
+      operationId: createHabit
+      tags: [Habits]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateHabitRequest'
+      responses:
+        '201':
+          description: Habit created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Habit'
+          headers:
+            Location:
+              schema:
+                type: string
+              description: URL of the created habit
+        '400':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorResponse'
+        '401':
+          description: Missing or invalid authentication
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Habit with this name already exists for the user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /habits/{habitId}:
+    parameters:
+      - $ref: '#/components/parameters/habitId'
+
+    get:
+      summary: Get a habit
+      operationId: getHabit
+      tags: [Habits]
+      responses:
+        '200':
+          description: Habit details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Habit'
+        '401':
+          description: Missing or invalid authentication
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Habit not found or does not belong to the authenticated user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    put:
+      summary: Update a habit
+      description: |
+        Replaces a habit's mutable fields. Only name is required; description and
+        categoryId are nullable (send null to clear). Schedule is optional — if
+        omitted, the existing schedule is preserved. This allows ABCAA-18's frontend
+        to update name/description/category without knowing about scheduling fields.
+      operationId: updateHabit
+      tags: [Habits]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateHabitRequest'
+      responses:
+        '200':
+          description: Habit updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Habit'
+        '400':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorResponse'
+        '401':
+          description: Missing or invalid authentication
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Habit not found or does not belong to the authenticated user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Habit with this name already exists for the user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    delete:
+      summary: Delete a habit
+      description: Permanently deletes a habit and all associated entries.
+      operationId: deleteHabit
+      tags: [Habits]
+      responses:
+        '204':
+          description: Habit deleted
+        '401':
+          description: Missing or invalid authentication
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Habit not found or does not belong to the authenticated user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /categories:
+    get:
+      summary: List categories
+      description: Returns all predefined (system) categories plus the authenticated user's custom categories.
+      operationId: listCategories
+      tags: [Categories]
+      responses:
+        '200':
+          description: List of categories
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Category'
+        '401':
+          description: Missing or invalid authentication
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    post:
+      summary: Create a custom category
+      operationId: createCategory
+      tags: [Categories]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateCategoryRequest'
+      responses:
+        '201':
+          description: Category created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Category'
+          headers:
+            Location:
+              schema:
+                type: string
+              description: URL of the created category
+        '400':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorResponse'
+        '401':
+          description: Missing or invalid authentication
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Category with this name already exists for the user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /habits/{habitId}/entries:
+    post:
+      operationId: createHabitEntry
+      summary: Complete a habit (optionally with a note)
+      description: Records a completion for the specified habit. The optional notes field allows the user to attach context (max 500 characters). Returns the created entry.
+      tags: [Habit Entries]
+      parameters:
+        - $ref: '#/components/parameters/habitId'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateHabitEntryRequest'
+      responses:
+        '201':
+          description: Completion recorded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HabitEntry'
+        '400':
+          description: Validation error (e.g. notes exceeds 500 characters)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Habit not found or does not belong to the authenticated user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: A completion already exists for this habit on the given date
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    get:
+      operationId: listHabitEntries
+      summary: List completion history for a habit
+      description: Returns entries for the specified habit in reverse chronological order, including any notes. Supports cursor-based pagination.
+      tags: [Habit Entries]
+      parameters:
+        - $ref: '#/components/parameters/habitId'
+        - name: cursor
+          in: query
+          required: false
+          schema:
+            type: string
+          description: Opaque cursor for pagination. Omit for the first page.
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+          description: Number of entries per page.
+      responses:
+        '200':
+          description: Paginated list of entries
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HabitEntryList'
+        '404':
+          description: Habit not found or does not belong to the authenticated user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /habits/{habitId}/entries/by-date/{date}:
+    put:
+      operationId: completeHabit
+      summary: Complete a habit for a given date (idempotent toggle-on)
+      description: |
+        Idempotent. Creates a completion entry for the habit on the specified date,
+        or returns the existing entry if one already exists. Optionally accepts a note.
+        Used by the one-tap completion feature (ABCAA-20). See ADR-0002.
+      tags: [Habit Entries]
+      parameters:
+        - $ref: '#/components/parameters/habitId'
+        - $ref: '#/components/parameters/date'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CompleteHabitRequest'
+      responses:
+        '200':
+          description: Completion recorded (created or already existed)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HabitEntry'
+        '400':
+          description: Validation error (e.g. notes exceeds 500 characters, date not today)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Habit not found or does not belong to the authenticated user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    delete:
+      operationId: uncompleteHabit
+      summary: Remove completion for a habit on a given date (idempotent toggle-off)
+      description: |
+        Idempotent. Removes the completion entry for the habit on the specified date.
+        Returns 204 whether or not an entry existed. Used by the one-tap toggle (ABCAA-20).
+        See ADR-0002.
+      tags: [Habit Entries]
+      parameters:
+        - $ref: '#/components/parameters/habitId'
+        - $ref: '#/components/parameters/date'
+      responses:
+        '204':
+          description: Completion removed (or did not exist)
+        '404':
+          description: Habit not found or does not belong to the authenticated user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /habits/{habitId}/entries/{entryId}:
+    get:
+      operationId: getHabitEntry
+      summary: Get a single completion entry
+      tags: [Habit Entries]
+      parameters:
+        - $ref: '#/components/parameters/habitId'
+        - $ref: '#/components/parameters/entryId'
+      responses:
+        '200':
+          description: The requested entry
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HabitEntry'
+        '404':
+          description: Entry or habit not found, or does not belong to the authenticated user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /habits/{habitId}/statistics:
+    get:
+      operationId: getHabitStatistics
+      summary: Get completion statistics for a single habit
+      description: |
+        Returns the completion rate and counts for a habit over a configurable
+        time period. Scheduled count is derived from the habit's schedule
+        (frequencyType + related fields, see ADR-0004) and the effective period
+        (clamped to habit creation date). Only non-archived habits are expected;
+        archived habits return 404.
+      tags: [Statistics]
+      parameters:
+        - $ref: '#/components/parameters/habitId'
+        - $ref: '#/components/parameters/period'
+      responses:
+        '200':
+          description: Habit statistics for the requested period
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HabitStatistics'
+        '404':
+          description: Habit not found or not owned by the authenticated user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /statistics/summary:
+    get:
+      operationId: getStatisticsSummary
+      summary: Get overall completion statistics across all active habits
+      description: |
+        Returns the aggregate completion rate across all non-archived habits
+        for the authenticated user over a configurable time period. Each
+        habit's scheduled and completed counts are summed to produce the
+        overall rate. The per-habit breakdown is included so the frontend
+        can render both the summary and individual rates in one request.
+      tags: [Statistics]
+      parameters:
+        - $ref: '#/components/parameters/period'
+      responses:
+        '200':
+          description: Aggregate statistics for the requested period
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StatisticsSummary'
+
+  /heatmap:
+    get:
+      operationId: getHeatmap
+      summary: Daily completion counts for the heatmap visualization
+      description: >
+        Returns per-day completion counts over a date range.
+        Only dates with at least one completion are included;
+        the frontend treats missing dates as zero.
+        Omit habitId to aggregate across all habits for the authenticated user.
+      tags: [Analytics]
+      parameters:
+        - name: habitId
+          in: query
+          required: false
+          schema:
+            type: string
+            format: uuid
+          description: Filter to a single habit. Omit for all-habits view.
+        - name: from
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date
+          description: Start of range inclusive. Defaults to 12 months before `to`.
+        - name: to
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date
+          description: End of range inclusive. Defaults to today (server UTC date).
+      responses:
+        '200':
+          description: Heatmap data for the requested range
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HeatmapResponse'
+        '400':
+          description: Invalid parameters (e.g., from after to)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Missing or invalid bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: habitId does not exist or does not belong to this user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+        - bearerAuth: []
+
+  /habits/today:
+    get:
+      operationId: getTodayDashboard
+      summary: Get today's habit dashboard
+      description: |
+        Returns all active (non-archived) habits scheduled for the given date
+        with their completion status. The frontend's primary landing page endpoint.
+
+        Scheduling rules (see ADR-0004):
+        - daily: always included.
+        - weekdays: included when date is Monday–Friday.
+        - weekends: included when date is Saturday–Sunday.
+        - specific_days: included when date's day-of-week is in daysOfWeek.
+        - custom_interval: included when (date − intervalStartDate) mod intervalDays == 0.
+      tags: [Dashboard]
+      parameters:
+        - name: date
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date
+          description: >
+            The calendar date to show habits for (YYYY-MM-DD, user's local date).
+            Defaults to today. Primarily exists so the frontend can pass the
+            browser's local date explicitly, avoiding server-timezone mismatches.
+      responses:
+        '200':
+          description: Today's habits with completion status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TodayDashboard'
+        '401':
+          description: Missing or invalid bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
 
 components:
   securitySchemes:
@@ -34,17 +557,60 @@ components:
         description:
           type: string
           nullable: true
-        cadence:
-          type: string
-          enum: [daily, weekly, custom]
+        category:
+          oneOf:
+            - $ref: '#/components/schemas/Category'
+          nullable: true
+          description: Embedded category object, or null if uncategorized. See category design ADR.
+        schedule:
+          $ref: '#/components/schemas/HabitSchedule'
         createdAt:
+          type: string
+          format: date-time
+        updatedAt:
           type: string
           format: date-time
         archivedAt:
           type: string
           format: date-time
           nullable: true
-      required: [id, name, cadence, createdAt]
+      required: [id, name, schedule, createdAt, updatedAt]
+
+    HabitSchedule:
+      type: object
+      description: |
+        Frequency configuration for a habit. See ADR-0004.
+        The frequencyType determines which additional fields are required.
+      properties:
+        frequencyType:
+          type: string
+          enum: [daily, weekdays, weekends, specific_days, custom_interval]
+          default: daily
+          description: How often the habit recurs. Default is daily.
+        daysOfWeek:
+          type: array
+          items:
+            type: integer
+            minimum: 0
+            maximum: 6
+          description: |
+            Days of week (0 = Sunday, 1 = Monday, ..., 6 = Saturday).
+            Required when frequencyType is specific_days. Must contain at least one element.
+            Must be null/absent for other frequency types.
+        intervalDays:
+          type: integer
+          minimum: 1
+          description: |
+            Repeat every N days. Required when frequencyType is custom_interval.
+            Must be null/absent for other frequency types.
+        intervalStartDate:
+          type: string
+          format: date
+          description: |
+            Anchor date for custom interval calculation (YYYY-MM-DD).
+            Optional when frequencyType is custom_interval; defaults to the habit's creation date.
+            Must be null/absent for other frequency types.
+      required: [frequencyType]
 
     HabitEntry:
       type: object
@@ -55,13 +621,299 @@ components:
         habitId:
           type: string
           format: uuid
+        date:
+          type: string
+          format: date
+          description: Calendar date the completion applies to (user's local date, YYYY-MM-DD).
         completedAt:
           type: string
           format: date-time
         notes:
           type: string
           nullable: true
-      required: [id, habitId, completedAt]
+          maxLength: 500
+      required: [id, habitId, date, completedAt]
+
+    CreateHabitEntryRequest:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+          description: Calendar date the completion applies to (user's local date, YYYY-MM-DD). Defaults to today in the user's timezone if omitted.
+        notes:
+          type: string
+          maxLength: 500
+          description: Optional note to attach to this completion (max 500 characters).
+
+    CompleteHabitRequest:
+      type: object
+      description: Optional request body for the idempotent PUT toggle endpoint.
+      properties:
+        notes:
+          type: string
+          maxLength: 500
+          description: Optional note to attach to this completion (max 500 characters).
+
+    HabitEntryList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/HabitEntry'
+        nextCursor:
+          type: string
+          nullable: true
+          description: Cursor for the next page. Null if no more pages.
+      required: [items]
+
+    HeatmapResponse:
+      type: object
+      properties:
+        from:
+          type: string
+          format: date
+          description: Effective start of the returned range.
+        to:
+          type: string
+          format: date
+          description: Effective end of the returned range.
+        entries:
+          type: array
+          items:
+            $ref: '#/components/schemas/HeatmapDay'
+          description: >
+            Sparse array — only dates with count >= 1 are included.
+            Frontend fills gaps with zero.
+      required: [from, to, entries]
+
+    HeatmapDay:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        count:
+          type: integer
+          minimum: 1
+          description: Number of habit completions on this date.
+      required: [date, count]
+
+    HabitStatistics:
+      type: object
+      description: Completion statistics for a single habit over a time period.
+      properties:
+        habitId:
+          type: string
+          format: uuid
+        habitName:
+          type: string
+        period:
+          type: string
+          enum: [7d, 30d, 90d, all]
+        completionRate:
+          type: number
+          format: double
+          minimum: 0
+          maximum: 1
+          description: completedCount / scheduledCount. 0 when scheduledCount is 0.
+        completedCount:
+          type: integer
+          minimum: 0
+          description: Number of days with a completion entry in the period.
+        scheduledCount:
+          type: integer
+          minimum: 0
+          description: |
+            Number of days the habit was scheduled in the period, computed from
+            the habit's schedule (see ADR-0004). For daily/weekdays/weekends/specific_days,
+            this counts matching days in the range. For custom_interval, this counts
+            dates where (date − intervalStartDate) mod intervalDays == 0.
+        periodStart:
+          type: string
+          format: date
+          description: Effective start of the computed range (YYYY-MM-DD).
+        periodEnd:
+          type: string
+          format: date
+          description: Effective end of the computed range (YYYY-MM-DD, inclusive).
+      required: [habitId, habitName, period, completionRate, completedCount, scheduledCount, periodStart, periodEnd]
+
+    StatisticsSummary:
+      type: object
+      description: Aggregate completion statistics across all active habits.
+      properties:
+        period:
+          type: string
+          enum: [7d, 30d, 90d, all]
+        overallCompletionRate:
+          type: number
+          format: double
+          minimum: 0
+          maximum: 1
+          description: Sum of completedCount / sum of scheduledCount across all active habits. 0 when total scheduledCount is 0.
+        totalCompleted:
+          type: integer
+          minimum: 0
+        totalScheduled:
+          type: integer
+          minimum: 0
+        habitCount:
+          type: integer
+          minimum: 0
+          description: Number of active (non-archived) habits included in the summary.
+        periodStart:
+          type: string
+          format: date
+        periodEnd:
+          type: string
+          format: date
+        habits:
+          type: array
+          items:
+            $ref: '#/components/schemas/HabitStatistics'
+          description: Per-habit breakdown, same data as the per-habit endpoint. Allows the frontend to render both summary and individual rates from a single request.
+      required: [period, overallCompletionRate, totalCompleted, totalScheduled, habitCount, periodStart, periodEnd, habits]
+
+    Category:
+      type: object
+      description: Habit category. System categories have no userId; user-created categories are scoped to the creating user.
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        isSystem:
+          type: boolean
+          description: true for predefined categories (seeded), false for user-created custom categories.
+      required: [id, name, isSystem]
+
+    TodayDashboard:
+      type: object
+      description: Dashboard response for a single day's habits with completion status.
+      properties:
+        date:
+          type: string
+          format: date
+          description: The calendar date this dashboard represents (YYYY-MM-DD).
+        habits:
+          type: array
+          items:
+            $ref: '#/components/schemas/TodayHabit'
+          description: Active habits scheduled for this date, ordered by category (nulls last) then name.
+      required: [date, habits]
+
+    TodayHabit:
+      type: object
+      description: |
+        A habit projected for the dashboard view, with today's completion status
+        and streak data. Streak values are computed server-side from HabitEntry
+        records using the habit's schedule. See ADR-0005.
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        category:
+          oneOf:
+            - $ref: '#/components/schemas/Category'
+          nullable: true
+        frequencyType:
+          type: string
+          enum: [daily, weekdays, weekends, specific_days, custom_interval]
+        completedToday:
+          type: boolean
+          description: Whether a HabitEntry exists for this habit on this date.
+        todayEntryId:
+          type: string
+          format: uuid
+          nullable: true
+          description: ID of today's HabitEntry if completed, null otherwise. Useful for linking to entry details.
+        currentStreak:
+          type: integer
+          minimum: 0
+          description: |
+            Consecutive scheduled-day completions counting backward from the most
+            recent completed scheduled date. If the dashboard date is scheduled but
+            not yet completed, it is skipped (pending). See ADR-0005.
+        bestStreak:
+          type: integer
+          minimum: 0
+          description: |
+            Longest consecutive scheduled-day completion run in the habit's entire
+            history (from creation to dashboard date). See ADR-0005.
+      required: [id, name, frequencyType, completedToday, currentStreak, bestStreak]
+
+    CreateHabitRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        description:
+          type: string
+          maxLength: 500
+          nullable: true
+        categoryId:
+          type: string
+          format: uuid
+          nullable: true
+        schedule:
+          $ref: '#/components/schemas/HabitSchedule'
+          description: Optional. Defaults to { frequencyType: "daily" } if omitted.
+      required: [name]
+
+    UpdateHabitRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        description:
+          type: string
+          maxLength: 500
+          nullable: true
+        categoryId:
+          type: string
+          format: uuid
+          nullable: true
+          description: Send null to remove category. Omit to preserve current value.
+        schedule:
+          $ref: '#/components/schemas/HabitSchedule'
+          description: Optional. If omitted, the existing schedule is preserved.
+      required: [name]
+
+    CreateCategoryRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 50
+      required: [name]
+
+    ValidationErrorResponse:
+      type: object
+      description: Returned when request validation fails. Includes field-level error details.
+      properties:
+        code:
+          type: string
+          enum: [validation_error]
+        message:
+          type: string
+        errors:
+          type: object
+          description: Field-level errors keyed by field name.
+          additionalProperties:
+            type: array
+            items:
+              type: string
+      required: [code, message, errors]
 
     Error:
       type: object
@@ -71,6 +923,41 @@ components:
         message:
           type: string
       required: [code, message]
+
+  parameters:
+    habitId:
+      name: habitId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+      description: ID of the habit.
+    entryId:
+      name: entryId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+      description: ID of the habit entry.
+    date:
+      name: date
+      in: path
+      required: true
+      schema:
+        type: string
+        format: date
+      description: Calendar date in YYYY-MM-DD format (user's local date). See ADR-0002.
+    period:
+      name: period
+      in: query
+      required: false
+      schema:
+        type: string
+        enum: [7d, 30d, 90d, all]
+        default: 7d
+      description: Time window for statistics. Defaults to 7d (last 7 days).
 
 security:
   - bearerAuth: []
