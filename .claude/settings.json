@@ -1,0 +1,20 @@
+{
+  "mcpServers": {
+    "github-qa": {
+      "command": "cmd",
+      "args": ["/c", "scripts\\github-mcp-server.cmd"]
+    },
+    "github-frontend": {
+      "command": "cmd",
+      "args": ["/c", "scripts\\github-mcp-server.cmd"]
+    },
+    "github-backend": {
+      "command": "cmd",
+      "args": ["/c", "scripts\\github-mcp-server.cmd"]
+    },
+    "github-reviewer": {
+      "command": "cmd",
+      "args": ["/c", "scripts\\github-mcp-server.cmd"]
+    }
+  }
+}
